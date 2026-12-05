@@ -5,6 +5,7 @@ import Timeline from '@/components/Timeline/Timeline';
 import Guestbook from '@/components/Guestbook/Guestbook';
 import RSVP from '@/components/RSVP/RSVP';
 import Venue from '@/components/Venue/Venue';
+import Gallery from '@/components/Gallery/Gallery';
 import MusicPlayer from '@/components/MusicPlayer/MusicPlayer';
 import FloatingHearts from '@/components/FloatingHearts/FloatingHearts';
 import ProtectionGate from '@/components/ProtectionGate/ProtectionGate';
@@ -49,7 +50,12 @@ export default async function CouplePage({ params }) {
         console.error("Hit tracking error:", e);
     }
 
-    const sectionOrder = userData.sectionOrder || ['Hero', 'Timeline', 'Venue', 'Guestbook', 'RSVP'];
+    const ALL_SECTIONS = ['Hero', 'Timeline', 'Venue', 'Gallery', 'Guestbook', 'RSVP', 'Music'];
+    const savedOrder = Array.isArray(userData.sectionOrder) && userData.sectionOrder.length ? userData.sectionOrder : ALL_SECTIONS;
+    const sectionOrder = [...new Set([...savedOrder, ...ALL_SECTIONS])];
+    // Panelde kapatılan bölümler sayfada gösterilmez (eski kayıtlarda alan yoksa hepsi açık).
+    const visibleSections = Array.isArray(userData.visibleSections) ? userData.visibleSections : ALL_SECTIONS;
+    const isVisible = (id) => visibleSections.includes(id);
 
     // Data helpers
     const venueData = userData.venue || {
@@ -64,6 +70,7 @@ export default async function CouplePage({ params }) {
             case 'Hero': return <Hero key={id} title={userData.heroTitle} subtitle={userData.heroSubtitle} imageUrl={userData.heroImage} quote={userData.heroQuote} countdownDate={userData.countdownDate} countdownTitle={userData.countdownTitle} />;
             case 'Timeline': return <Timeline key={id} title={userData.timelineTitle} subtitle={userData.timelineSubtitle} events={userData.storyEvents || []} />;
             case 'Venue': return <Venue key={id} name={venueData.name} address={venueData.address} time={venueData.time} imageUrl={venueData.imageUrl} />;
+            case 'Gallery': return <Gallery key={id} title={userData.galleryTitle} subtitle={userData.gallerySubtitle} images={userData.galleryImages} />;
             case 'Guestbook': return <Guestbook key={id} title={userData.guestbookTitle} subtitle={userData.guestbookSubtitle} initialMessages={userData.guestMessages || []} />;
             case 'RSVP': return <RSVP
                 key={id}
@@ -82,23 +89,7 @@ export default async function CouplePage({ params }) {
         <main className={styles.mainContainer}>
             <FloatingHearts />
 
-            {sectionOrder.map(id => renderSection(id))}
-
-            {/* Galeri Bölümü - Her zaman en sonda kalabilir veya listeye eklenebilir */}
-            <section style={{ padding: '60px 20px' }}>
-                <h2 className="section-title">
-                    <span className="heart-icon-animate">❤</span>
-                    Anılarımız
-                    <span className="heart-icon-animate">❤</span>
-                </h2>
-                <div className={styles.galleryGrid}>
-                    {(userData.galleryImages || ["/images/story-4.png", "/images/gallery-1.png", "/images/gallery-2.png"]).map((img, idx) => (
-                        <div key={idx} className={idx === 0 ? styles.galleryItemLarge : styles.galleryItem}>
-                            <img src={img} alt={`Anı ${idx + 1}`} className={styles.galleryImg} />
-                        </div>
-                    ))}
-                </div>
-            </section>
+            {sectionOrder.filter(id => id !== 'Music' && isVisible(id)).map(id => renderSection(id))}
 
             <footer className={styles.footer}>
                 <p className={styles.footerBrand}>{userData.footerBrand || "Sonsuz Aşk"}</p>
@@ -106,12 +97,12 @@ export default async function CouplePage({ params }) {
                 <p className={styles.footerText}>HİKAYEMİZİN BİR PARÇASI OLDUĞUN İÇİN TEŞEKKÜRLER</p>
             </footer>
 
-            <MusicPlayer
+            {isVisible('Music') && <MusicPlayer
                 songTitle={userData.songTitle || "Bizim Şarkımız"}
                 artistName={userData.artistName || "Sizin Şarkınız"}
                 thumbnailUrl={userData.musicThumb || "/images/music-thumb.png"}
                 songUrl={userData.songUrl}
-            />
+            />}
         </main>
     );
 
