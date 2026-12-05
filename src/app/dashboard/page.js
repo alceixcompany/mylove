@@ -33,7 +33,8 @@ import Venue from '@/components/Venue/Venue';
 import Gallery from '@/components/Gallery/Gallery';
 import MusicPlayer from '@/components/MusicPlayer/MusicPlayer';
 import FloatingHearts from '@/components/FloatingHearts/FloatingHearts';
-import { uploadImage, getYoutubeMetadata } from '../actions/upload';
+import { getYoutubeMetadata } from '../actions/upload';
+import { uploadFileDirect } from '../../lib/clientUpload';
 
 // Icons
 import {
@@ -359,10 +360,8 @@ export default function Dashboard() {
         const file = e.target.files[0];
         if (!file) return;
         setSaving(true);
-        const fd = new FormData();
-        fd.append('file', file);
         try {
-            const url = await uploadImage(fd);
+            const url = await uploadFileDirect(file);
             if (index !== null) handleUpdateStory(index, field, url);
             else handleUpdateField(field, url);
             setMessage('Resim başarıyla yüklendi!');
@@ -370,6 +369,7 @@ export default function Dashboard() {
             setError(err.message);
         } finally {
             setSaving(false);
+            e.target.value = '';
         }
     };
 
@@ -377,10 +377,8 @@ export default function Dashboard() {
         const file = e.target.files[0];
         if (!file) return;
         setSaving(true);
-        const fd = new FormData();
-        fd.append('file', file);
         try {
-            const url = await uploadImage(fd);
+            const url = await uploadFileDirect(file);
             const newImages = [...formData.galleryImages, url];
             handleUpdateField('galleryImages', newImages);
             setMessage('Resim başarıyla galeriye eklendi!');
@@ -654,7 +652,7 @@ export default function Dashboard() {
                             <input type="datetime-local" value={formData.countdownDate ? new Date(formData.countdownDate).toISOString().slice(0, 16) : ''} onChange={e => handleUpdateField('countdownDate', new Date(e.target.value).toISOString())} className={editorStyles.input} />
 
                             <label className={editorStyles.label}>Kapak Fotoğrafı</label>
-                            <input type="file" onChange={e => handleFileUpload(e, 'heroImage')} className={editorStyles.input} />
+                            <input type="file" accept="image/*" onChange={e => handleFileUpload(e, 'heroImage')} className={editorStyles.input} />
                         </div>
                     )}
 
@@ -682,7 +680,7 @@ export default function Dashboard() {
                                     <textarea value={ev.description} onChange={e => handleUpdateStory(i, 'description', e.target.value)} className={editorStyles.textarea} placeholder="O anı anlatın..." />
 
                                     <label className={editorStyles.label}>Fotoğraf</label>
-                                    <input type="file" onChange={e => handleFileUpload(e, 'image', i)} className={editorStyles.input} />
+                                    <input type="file" accept="image/*" onChange={e => handleFileUpload(e, 'image', i)} className={editorStyles.input} />
                                 </div>
                             ))}
                         </div>
@@ -698,7 +696,7 @@ export default function Dashboard() {
                             <label className={editorStyles.label}>Zaman</label>
                             <input type="text" value={formData.venueTime} onChange={e => handleUpdateField('venueTime', e.target.value)} className={editorStyles.input} />
                             <label className={editorStyles.label}>Mekan Fotoğrafı</label>
-                            <input type="file" onChange={e => handleFileUpload(e, 'venueImage')} className={editorStyles.input} />
+                            <input type="file" accept="image/*" onChange={e => handleFileUpload(e, 'venueImage')} className={editorStyles.input} />
                         </div>
                     )}
 
@@ -734,7 +732,7 @@ export default function Dashboard() {
 
                             <label className={editorStyles.label} style={{ cursor: 'pointer', display: 'inline-block', background: '#f0f0f0', padding: '8px 12px', borderRadius: '4px', fontSize: '0.9rem' }}>
                                 + Yeni Resim Ekle
-                                <input type="file" onChange={handleGalleryImageUpload} style={{ display: 'none' }} />
+                                <input type="file" accept="image/*" onChange={handleGalleryImageUpload} style={{ display: 'none' }} />
                             </label>
                         </div>
                     )}
@@ -852,7 +850,7 @@ export default function Dashboard() {
                             <label className={editorStyles.label}>Sanatçı</label>
                             <input type="text" value={formData.artistName} onChange={e => handleUpdateField('artistName', e.target.value)} className={editorStyles.input} />
                             <label className={editorStyles.label}>Albüm Kapağı</label>
-                            <input type="file" onChange={e => handleFileUpload(e, 'musicThumb')} className={editorStyles.input} />
+                            <input type="file" accept="image/*" onChange={e => handleFileUpload(e, 'musicThumb')} className={editorStyles.input} />
                             <label className={editorStyles.label}>YouTube Müzik Linki</label>
                             <input
                                 type="text"

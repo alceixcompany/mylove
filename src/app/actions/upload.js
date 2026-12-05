@@ -7,6 +7,24 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// Tarayıcının dosyayı doğrudan Cloudinary'ye yüklemesi için imza üretir.
+// Böylece fotoğraf Vercel/Next.js sunucusundan geçmez (1 MB / 4.5 MB sınırına takılmaz).
+export async function getUploadSignature() {
+    const timestamp = Math.round(Date.now() / 1000);
+    const folder = 'ask_app';
+    const signature = cloudinary.utils.api_sign_request(
+        { folder, timestamp },
+        process.env.CLOUDINARY_API_SECRET
+    );
+    return {
+        timestamp,
+        folder,
+        signature,
+        apiKey: process.env.CLOUDINARY_API_KEY,
+        cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    };
+}
+
 export async function uploadImage(formData) {
     const file = formData.get('file');
     if (!file) {
